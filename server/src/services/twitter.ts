@@ -28,11 +28,20 @@ function isQualityAccount(author?: TweetAuthor): boolean {
 }
 
 export async function scrapeTwitter(limit = 10): Promise<ScrapedItem[]> {
-  if (!env.TWITTER_API_KEY) return []
+  const { X_SEARCH_ORIGIN: origin, X_SEARCH_KEY: key } = env
+  const custom = Boolean(origin || key)
+  if (!custom && !env.TWITTER_API_KEY) return []
 
   try {
-    const { data } = await axios.get('https://api.twitterapi.io/twitter/tweet/advanced_search', {
-      headers: { 'X-API-Key': env.TWITTER_API_KEY },
+    const base = new URL(custom ? origin : 'https://api.twitterapi.io')
+    if (custom && (!key || base.protocol !== 'https:' || base.username || base.password ||
+        base.pathname !== '/' || base.search || base.hash)) {
+      console.warn('[twitter] Set X_SEARCH_ORIGIN and X_SEARCH_KEY together for a trusted HTTPS origin')
+      return []
+    }
+    const { data } = await axios.get(`${base.origin}/twitter/tweet/advanced_search`, {
+      maxRedirects: 0,
+      headers: { 'X-API-Key': custom ? key : env.TWITTER_API_KEY },
       params: {
         query: [
           '(AI OR LLM OR "language model" OR "machine learning" OR OpenAI OR Anthropic',
@@ -66,7 +75,12 @@ export async function scrapeTwitter(limit = 10): Promise<ScrapedItem[]> {
         text: `@${t.author?.userName ?? 'unknown'} (${(t.author?.followers ?? 0).toLocaleString()} followers)`,
       }))
   } catch (err) {
-    console.warn('[twitter] scrape failed (non-critical):', (err as Error).message)
+    const status = axios.isAxiosError(err) ? err.response?.status : undefined
+    if (status === 410) {
+      console.warn('[twitter] HTTP 410: endpoint retired. Check X_SEARCH_ORIGIN and X_SEARCH_KEY.')
+    } else {
+      console.warn('[twitter] scrape failed (non-critical):', status ?? 'check search settings or network')
+    }
     return []
   }
 }

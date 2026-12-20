@@ -16,6 +16,8 @@ export const env = {
   CLIENT_URL: process.env.CLIENT_URL ?? 'http://localhost:5173',
   DATABASE_URL: requireEnv('DATABASE_URL'),
   OPENROUTER_API_KEY: requireEnv('OPENROUTER_API_KEY'),
+  X_SEARCH_ORIGIN: process.env.X_SEARCH_ORIGIN?.trim() ?? '',
+  X_SEARCH_KEY: process.env.X_SEARCH_KEY?.trim() ?? '',
   TWITTER_API_KEY: process.env.TWITTER_API_KEY ?? '',
   SMTP_HOST: process.env.SMTP_HOST ?? '',
   SMTP_PORT: parseInt(process.env.SMTP_PORT ?? '465', 10),
