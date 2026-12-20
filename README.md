@@ -139,7 +139,11 @@ Create `.env` at the **project root** (not inside `server/` or `client/`):
 OPENROUTER_API_KEY=sk-or-...
 DATABASE_URL=file:./dev.db
 
-# Optional — Twitter scraping
+# Optional — one X search page per scheduled scrape, billed before filtering.
+# Pair a trusted HTTPS origin (no path) with a key issued by that service.
+X_SEARCH_ORIGIN=
+X_SEARCH_KEY=
+# Legacy TwitterAPI.io only (retired, HTTP 410)
 TWITTER_API_KEY=
 
 # Optional — email alerts
